@@ -1,0 +1,52 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.env
+.env.*
+.venv/
+venv/
+ENV/
+
+# Tooling caches
+.mypy_cache/
+.pytest_cache/
+.pyre/
+.pytype/
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Coverage / test
+.coverage
+coverage.xml
+htmlcov/
+
+# Logs
+*.log
+
+# Dist / build
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Docker
+*.pid
+*.tar
+
+# Local override files
+*.local
+
+# Node (just in case)
+node_modules/

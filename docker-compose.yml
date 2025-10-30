@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: bookings
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  kafka:
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - '1'
+      - --memory
+      - 1G
+      - --reserve-memory
+      - 0M
+      - --node-id
+      - '0'
+      - --check=false
+      - --advertise-kafka-addr
+      - kafka:9092
+      - --kafka-addr
+      - 0.0.0.0:9092
+      - --set
+      - redpanda.auto_create_topics_enabled=true
+    ports:
+      - "9092:9092"
+
+  api_service:
+    build:
+      context: ./api_service
+    environment:
+      DATABASE_URL: postgresql+psycopg2://app:app@postgres:5432/bookings
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC_BOOKING_CREATED: booking_created
+    depends_on:
+      - postgres
+      - kafka
+    ports:
+      - "8000:8000"
+
+  booking_service:
+    build:
+      context: ./booking_service
+    environment:
+      DATABASE_URL: postgresql+psycopg2://app:app@postgres:5432/bookings
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC_BOOKING_CREATED: booking_created
+    depends_on:
+      - postgres
+      - kafka
+    command: ["python", "-m", "app.worker"]
+
+volumes:
+  pgdata:
+
